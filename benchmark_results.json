@@ -1,0 +1,167 @@
+{
+  "systems": [
+    "MemoryMesh",
+    "Append-all",
+    "Last-write-wins"
+  ],
+  "categories": {
+    "update": {
+      "label": "Newer fact replaces stale one",
+      "n_cases": 5,
+      "n_queries": 5,
+      "correct": {
+        "MemoryMesh": 5,
+        "Append-all": 0,
+        "Last-write-wins": 5
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 1.0
+      }
+    },
+    "noise": {
+      "label": "Weak source must not overwrite strong",
+      "n_cases": 5,
+      "n_queries": 5,
+      "correct": {
+        "MemoryMesh": 5,
+        "Append-all": 0,
+        "Last-write-wins": 0
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 0.0
+      }
+    },
+    "history": {
+      "label": "Valid-time history queries",
+      "n_cases": 5,
+      "n_queries": 15,
+      "correct": {
+        "MemoryMesh": 15,
+        "Append-all": 0,
+        "Last-write-wins": 5
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 0.333
+      }
+    },
+    "bitemporal": {
+      "label": "'What did we believe on date X'",
+      "n_cases": 5,
+      "n_queries": 15,
+      "correct": {
+        "MemoryMesh": 15,
+        "Append-all": 5,
+        "Last-write-wins": 10
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.333,
+        "Last-write-wins": 0.667
+      }
+    },
+    "context": {
+      "label": "Same attribute, different contexts",
+      "n_cases": 5,
+      "n_queries": 10,
+      "correct": {
+        "MemoryMesh": 10,
+        "Append-all": 0,
+        "Last-write-wins": 5
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 0.5
+      }
+    },
+    "dispute": {
+      "label": "Detect unresolvable disagreement",
+      "n_cases": 5,
+      "n_queries": 5,
+      "correct": {
+        "MemoryMesh": 5,
+        "Append-all": 0,
+        "Last-write-wins": 0
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 0.0
+      }
+    },
+    "dependency": {
+      "label": "Flag facts that relied on changed fact",
+      "n_cases": 5,
+      "n_queries": 5,
+      "correct": {
+        "MemoryMesh": 5,
+        "Append-all": 0,
+        "Last-write-wins": 0
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 0.0
+      }
+    },
+    "late_arrival": {
+      "label": "Old info arriving late",
+      "n_cases": 5,
+      "n_queries": 10,
+      "correct": {
+        "MemoryMesh": 10,
+        "Append-all": 0,
+        "Last-write-wins": 5
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 0.5
+      }
+    },
+    "duplicates": {
+      "label": "Repeated confirmations",
+      "n_cases": 5,
+      "n_queries": 10,
+      "correct": {
+        "MemoryMesh": 10,
+        "Append-all": 5,
+        "Last-write-wins": 5
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.5,
+        "Last-write-wins": 0.5
+      }
+    },
+    "refinement": {
+      "label": "More specific fact beats vaguer restatement",
+      "n_cases": 5,
+      "n_queries": 5,
+      "correct": {
+        "MemoryMesh": 5,
+        "Append-all": 0,
+        "Last-write-wins": 0
+      },
+      "accuracy": {
+        "MemoryMesh": 1.0,
+        "Append-all": 0.0,
+        "Last-write-wins": 0.0
+      }
+    }
+  },
+  "overall": {
+    "MemoryMesh": 1.0,
+    "Append-all": 0.118,
+    "Last-write-wins": 0.412
+  },
+  "total_queries": 85,
+  "total_cases": 50,
+  "memory_mesh_failures": []
+}
