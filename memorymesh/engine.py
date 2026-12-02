@@ -94,8 +94,13 @@ def decide(new: Fact, slot: list, cfg: EngineConfig | None = None) -> Decision:
     # ---- The new fact is about "now" or later --------------------------------------
     for f in active:
         if _nv(f.value) == nv:
-            return Decision("confirm", f"Same value as an existing memory; corroborated by "
-                            f"{new.source}.", [f.id])
+            independent = new.source != f.source and new.source not in f.corroborated_by
+            if not independent:
+                return Decision("confirm", f"Repeat of the same claim from the same source "
+                                f"({new.source}); not independent evidence, so confidence is "
+                                f"unchanged.", [f.id], {"independent": False})
+            return Decision("confirm", f"Same value as an existing memory; independently "
+                            f"corroborated by {new.source}.", [f.id], {"independent": True})
         if _is_refinement(_nv(f.value), nv):
             return Decision("confirm", f"Less specific than the stored '{f.value}', consistent "
                             f"with it.", [f.id])

@@ -21,27 +21,35 @@ already remembered, and keeps the full reasoning.
 
 ## Run
     pip install -r requirements.txt
-    streamlit run app.py          # web UI (graph, timeline, time travel, conflicts, audit log)
+    streamlit run app.py          # web app: home, guided demo, add memory, graph, timeline, time travel, conflicts, benchmark
     uvicorn api:app --reload      # REST API, docs at http://localhost:8000/docs
     python demo.py                # scripted conflicting-information demo in the terminal
     python -m pytest -q           # test suite
 
 ## Layout
-    memorymesh/models.py   Fact and Decision data model
-    memorymesh/engine.py   conflict decision logic (pure, no DB)
-    memorymesh/store.py    bitemporal SQLite store + queries
-    memorymesh/entity.py   entity resolution
-    memorymesh/trust.py    source trust table
+    app.py                   entry point: sidebar + multipage navigation
+    ui.py                    shared helpers and styling
+    views/                   one file per page: home, guided_demo, add_memory, graph, timeline,
+                             ask, conflicts, benchmark
+    .streamlit/config.toml   light theme (white + light blue) and dark theme (indigo / purple)
+    memorymesh/models.py     Fact and Decision data model
+    memorymesh/engine.py     conflict decision logic (pure, no DB)
+    memorymesh/store.py      bitemporal SQLite store + queries
+    memorymesh/entity.py     entity resolution
+    memorymesh/trust.py      source trust table
     memorymesh/extractor.py  LLM (Gemini) text -> facts, offline fallback
-    memorymesh/scenario.py   the scripted conflict scenario
+    memorymesh/scenario.py   the scripted conflict scenario (used by the guided demo)
     memorymesh/viz.py        memory-graph builder
-    app.py                 Streamlit UI
-    api.py                 FastAPI service
-    tests/                 behaviour tests for every action
+    api.py                   FastAPI service
+    benchmark.py             MemoryMesh vs naive memories
+    tests/                   behaviour and UI tests
 
-## Roadmap (build phase)
-LLM fact extractor (text -> structured facts), FastAPI service, Streamlit UI with
-interactive graph/timeline, benchmark vs a naive store-and-retrieve memory.
+**Theme:** the app follows your system setting by default. Change it from the app menu
+(top right) > Settings > Theme.
+
+## Status
+Built during the SNH'26 build phase (1 to 6 December 2026): conflict engine, bitemporal store, LLM
+extractor, Streamlit UI with a guided demo, REST API, benchmark, human review of disputes.
 
 ## Using the LLM extractor (Gemini)
     copy .env.example .env      # then paste your key into .env (never commit it)

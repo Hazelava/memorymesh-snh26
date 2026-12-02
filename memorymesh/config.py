@@ -4,6 +4,8 @@ from pathlib import Path
 
 
 def load_env(path: str = ".env") -> None:
+    if os.environ.get("MEMORYMESH_NO_DOTENV"):
+        return
     p = Path(path)
     if not p.exists():
         return

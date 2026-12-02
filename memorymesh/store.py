@@ -114,10 +114,11 @@ class MemoryStore:
             self._insert(new)
         elif a == "confirm":
             f = self.get(d.affected_ids[0])
-            f.corroborated_by.append(new.source)
-            f.confidence = round(min(0.99, 1 - (1 - f.confidence) * (1 - new.confidence * new.trust)), 3)
-            f.reason = f"Corroborated by {new.source}."
-            self._update(f)
+            if d.scores.get("independent", True):
+                f.corroborated_by.append(new.source)
+                f.confidence = round(min(0.99, 1 - (1 - f.confidence) * (1 - new.confidence * new.trust)), 3)
+                f.reason = f"Independently corroborated by {new.source}."
+                self._update(f)
             return f
         elif a in ("replace", "modify"):
             for fid in d.affected_ids:
@@ -166,6 +167,7 @@ class MemoryStore:
     def reset(self) -> None:
         self.db.execute("DELETE FROM facts")
         self.db.execute("DELETE FROM events")
+        self.db.execute("DELETE FROM sqlite_sequence WHERE name IN ('facts','events')")
         self.db.commit()
 
     def resolve(self, fact_id: int, keep: bool) -> Fact:

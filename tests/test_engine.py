@@ -170,3 +170,17 @@ def test_firm_claim_with_same_score_logic_still_replaces(m):
     _, d = m.ingest("Server A", "python version", "3.12", source_type="engineer",
                     confidence=0.9, valid_from="2026-03-01")
     assert d.action == "replace"
+
+
+def test_same_source_repeating_itself_does_not_raise_confidence(m):
+    f0 = seed(m)
+    _, d = m.ingest("Server A", "python version", "3.10", source="config.yaml",
+                    source_type="official_config", valid_from="2025-02-01")
+    assert d.action == "confirm" and d.scores["independent"] is False
+    assert m.get(f0.id).confidence == 0.8 and m.get(f0.id).corroborated_by == []
+
+
+def test_reset_restarts_ids(m):
+    seed(m)
+    m.reset()
+    assert seed(m).id == 1

@@ -1,0 +1,25 @@
+# Light theme: white + light blue. Dark theme: deep indigo / purple / navy.
+# Users switch under the app menu (top-right) > Settings > Theme (Light / Dark / Use system setting).
+[theme]
+base = "light"
+primaryColor = "#2F7BEA"
+
+[theme.light]
+primaryColor = "#2F7BEA"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EAF3FF"
+textColor = "#0F2A4A"
+
+[theme.light.sidebar]
+backgroundColor = "#F3F8FF"
+secondaryBackgroundColor = "#E1EEFF"
+
+[theme.dark]
+primaryColor = "#8E6BFF"
+backgroundColor = "#0A0A2E"
+secondaryBackgroundColor = "#17174A"
+textColor = "#ECE8FF"
+
+[theme.dark.sidebar]
+backgroundColor = "#120F3A"
+secondaryBackgroundColor = "#1E1A5A"
