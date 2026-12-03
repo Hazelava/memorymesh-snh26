@@ -98,7 +98,7 @@ def gemini_extract(text: str, today: str | None = None, timeout: int = 40) -> li
 
 
 _PAT = re.compile(
-    r"^(?P<h>(?:i think|i believe|apparently|maybe|probably)\s+)?(?P<e>.+?)\s+(?:is\s+)?"
+    r"^(?P<h>(?:i think|i believe|i heard|apparently|maybe|probably)\s+)?(?P<e>.+?)\s+(?:is\s+)?"
     r"(?:still\s+|now\s+)?(?:on|uses|runs|migrated to|moved to|upgraded to)\s+"
     r"(?:python\s+)?(?P<v>[\w.\-]+)\.?$", re.I)
 

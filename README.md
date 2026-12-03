@@ -69,7 +69,8 @@ on 50 generated conflict cases / 85 questions. Results are in `BENCHMARK.md`.
 
 ## Known limitations / roadmap
 - A genuine update from a somewhat weaker source is flagged for human review rather than accepted
-  automatically (a much weaker one, like a rumor, is rejected).
+  automatically. Unverified sources (rumors) can never challenge a trusted source's fact, and hedged
+  claims ("I think...") never overwrite a belief on their own.
 - Entity resolution is rule-based (token normalisation); an embedding or LLM resolver would handle
   harder aliases.
 - Rejected claims that later gain independent corroboration are not yet promoted automatically.

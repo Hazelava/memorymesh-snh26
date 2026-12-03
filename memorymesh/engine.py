@@ -27,6 +27,8 @@ class EngineConfig:
     margin: float = 0.15           # score gap needed before one source "beats" another
     half_life_days: float = 180.0  # an old claim loses half its weight every N days
     tentative_confidence: float = 0.6  # hedged claims ("I think...") at or below this never overwrite
+    untrusted_trust: float = 0.3       # sources at or below this (rumors) can't challenge a trusted fact
+    trusted_trust: float = 0.6         # ...held by a source at or above this
 
 
 def _d(s: str) -> date:
@@ -120,6 +122,11 @@ def decide(new: Fact, slot: list, cfg: EngineConfig | None = None) -> Decision:
     ids = [f.id for f in active]
 
     gap = old_s - new_s
+    if new.trust <= cfg.untrusted_trust and old.trust >= cfg.trusted_trust:
+        return Decision("reject",
+                        f"Source '{new.source}' is unverified (trust {new.trust:.2f}) and cannot "
+                        f"challenge '{old.value}' from '{old.source}' (trust {old.trust:.2f}), "
+                        f"however old that fact is. Kept in the audit log only.", ids, sc)
     if gap > 2 * cfg.margin:
         return Decision("reject",
                         f"Source '{new.source}' ({new_s:.2f}) is much weaker than the existing "

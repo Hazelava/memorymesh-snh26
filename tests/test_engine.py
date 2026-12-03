@@ -184,3 +184,11 @@ def test_reset_restarts_ids(m):
     seed(m)
     m.reset()
     assert seed(m).id == 1
+
+
+def test_old_trusted_fact_cannot_be_overwritten_by_a_rumor_however_stale(m):
+    seed(m)  # official config, 2025-01-10, now very stale
+    f, d = m.ingest("Server A", "python version", "3.9", source_type="rumor",
+                    valid_from="2026-12-01")
+    assert d.action == "reject" and f.status == "rejected"
+    assert [x.value for x in m.current("server a", "python version")] == ["3.10"]
