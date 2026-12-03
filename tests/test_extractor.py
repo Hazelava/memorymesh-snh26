@@ -87,3 +87,35 @@ def test_rule_fallback_handles_hedged_sentence():
     f = extractor.rule_extract("I think Server A is still on Python 3.8.")
     assert f[0]["entity"] == "Server A" and f[0]["value"] == "3.8" and f[0]["confidence"] == 0.5
     assert extractor.rule_extract("Server A runs Python 3.14.")[0]["value"] == "3.14"
+
+
+def test_rule_fallback_ignores_non_python_sentences():
+    assert extractor.rule_extract("App X uses Redis.") == []
+    assert extractor.rule_extract("DB main is on us-east.") == []
+
+
+def test_explicit_valid_from_overrides_gemini(monkeypatch):
+    monkeypatch.setattr(extractor.requests, "post", lambda *a, **k: gem(
+        '[{"entity":"Server A","attribute":"python version","value":"3.12","valid_from":"2025-05-05"}]'))
+    m = MemoryStore()
+    r = extractor.ingest_text(m, "Server A migrated to 3.12", valid_from="2026-01-15")
+    assert r["results"][0][0].valid_from == "2026-01-15"
+
+
+def test_no_sleep_after_final_attempt(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(extractor.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setenv("GEMINI_FALLBACK_MODELS", "")
+    monkeypatch.setattr(extractor.requests, "post", lambda *a, **k: FakeResp(503, {}))
+    with pytest.raises(extractor.ExtractionError):
+        extractor.gemini_extract("hi")
+    assert len(sleeps) == 2
+
+
+def test_default_model_chain_and_override(monkeypatch):
+    monkeypatch.setenv("MEMORYMESH_NO_DOTENV", "1")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_FALLBACK_MODELS", raising=False)
+    assert config.model_chain() == ["gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.8-flash"]
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.7-flash")
+    assert config.model_chain()[0] == "gemini-3.7-flash"

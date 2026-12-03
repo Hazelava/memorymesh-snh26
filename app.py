@@ -2,7 +2,7 @@
 import streamlit as st
 
 import ui
-from memorymesh import config, extractor, scenario
+from memorymesh import config, scenario
 
 st.set_page_config(page_title="MemoryMesh", page_icon="🧠", layout="wide")
 ui.inject_css()

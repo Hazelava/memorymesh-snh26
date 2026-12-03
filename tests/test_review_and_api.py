@@ -63,3 +63,45 @@ def test_api_flow(tmp_path, monkeypatch):
                                   "valid_at": "2025-06-01"}).json()
     assert [f["value"] for f in old] == ["3.10"]
     assert c.get("/explain/9999").status_code == 404
+
+    cp = c.get("/context_pack", params={"entity": "Server A", "context": "staging"})
+    assert cp.status_code == 200
+    assert cp.json()["facts"][0]["value"] == "3.12" and cp.json()["facts"][0]["inherited"] is True
+
+    assert c.post("/ingest/fact", json={"entity": "A", "attribute": "b", "value": "c",
+                                        "valid_from": "not-a-date"}).status_code == 422
+    assert c.post("/ingest/text", json={"text": "Server A runs Python 3.12",
+                                        "valid_from": "2026-99-99"}).status_code == 422
+    assert c.get("/as_of", params={"entity": "Server A", "attribute": "python version",
+                                   "valid_at": "bad"}).status_code == 422
+    assert c.get("/as_of", params={"entity": "Server A", "attribute": "python version",
+                                   "valid_at": "2026-01-01", "known_at": "bad"}).status_code == 422
+
+
+def test_context_pack_inheritance_warnings_and_exclusions():
+    m = MemoryStore()
+    m.ingest("Server A", "python version", "3.10", source_type="official_config",
+             valid_from="2025-01-10", recorded_at="2025-01-10T09:00:00")
+    m.ingest("Server A", "python version", "3.12", source_type="engineer",
+             valid_from="2026-03-01", recorded_at="2026-03-02T10:00:00")
+    m.ingest("Server A", "python version", "3.9", source_type="rumor",
+             valid_from="2026-03-05", recorded_at="2026-03-05T10:00:00")
+    m.ingest("Server A", "python version", "3.11", context="staging",
+             source_type="engineer", valid_from="2026-03-10")
+    m.ingest("Server A", "owner", "Asha", source_type="documentation", valid_from="2025-01-01")
+    m.ingest("Server A", "region", "us-east", source_type="engineer", valid_from="2026-05-01")
+    m.ingest("Server A", "region", "eu-west", source_type="engineer", valid_from="2026-05-01")
+
+    pack = m.context_pack("srv-a", "staging")
+    by_attr = {}
+    for f in pack["facts"]:
+        by_attr.setdefault(f["attribute"], []).append(f)
+
+    assert [f["value"] for f in by_attr["python version"]] == ["3.11"]
+    assert by_attr["python version"][0]["inherited"] is False
+    assert [f["value"] for f in by_attr["owner"]] == ["Asha"]
+    assert by_attr["owner"][0]["inherited"] is True
+    assert {f["value"] for f in by_attr["region"]} == {"us-east", "eu-west"}
+    assert all(f["inherited"] is True for f in by_attr["region"])
+    assert len(pack["warnings"]) == 2
+    assert all(f["status"] not in ("historical", "rejected") for f in pack["facts"])

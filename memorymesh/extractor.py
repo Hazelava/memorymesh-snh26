@@ -77,14 +77,16 @@ def gemini_extract(text: str, today: str | None = None, timeout: int = 40) -> li
                                   headers={"x-goog-api-key": key, "Content-Type": "application/json"})
             except requests.RequestException as e:
                 last = f"{model}: network error {e}"
-                time.sleep(1.5 * (attempt + 1))
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
                 continue
             if r.status_code == 404:        # model not available to this key: try the next one
                 last = f"{model}: HTTP 404"
                 break
             if r.status_code in (429, 500, 502, 503, 504):
                 last = f"{model}: HTTP {r.status_code}"
-                time.sleep(1.5 * (attempt + 1))
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
                 continue
             if r.status_code != 200:
                 raise ExtractionError(f"{model}: HTTP {r.status_code} {r.text[:200]}")
@@ -100,7 +102,7 @@ def gemini_extract(text: str, today: str | None = None, timeout: int = 40) -> li
 _PAT = re.compile(
     r"^(?P<h>(?:i think|i believe|i heard|apparently|maybe|probably)\s+)?(?P<e>.+?)\s+(?:is\s+)?"
     r"(?:still\s+|now\s+)?(?:on|uses|runs|migrated to|moved to|upgraded to)\s+"
-    r"(?:python\s+)?(?P<v>[\w.\-]+)\.?$", re.I)
+    r"python\s+(?P<v>[\w.\-]+)\.?$", re.I)
 
 
 def rule_extract(text: str, today: str | None = None) -> list:
@@ -133,7 +135,7 @@ def ingest_text(store, text: str, source: str = "user input", source_type: str =
         fact, d = store.ingest(f["entity"], f["attribute"], f["value"], context=f["context"],
                                source=source, source_type=source_type,
                                confidence=f["confidence"],
-                               valid_from=f.get("valid_from") or valid_from,
+                               valid_from=valid_from or f.get("valid_from"),
                                recorded_at=recorded_at)
         results.append((fact, d))
     return {"extractor": engine_used, "results": results}

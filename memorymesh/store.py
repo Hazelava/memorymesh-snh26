@@ -217,6 +217,29 @@ class MemoryStore:
         """What we believe is true right now (open-ended, not rejected, not superseded)."""
         return [f for f in self._filter(entity, attribute, context, ACTIVE) if f.valid_to is None]
 
+    def context_pack(self, entity: str, context: str = "global") -> dict:
+        """Facts currently believed about `entity` for `context`, inheriting from 'global'."""
+        ctx = (context or "global").strip().lower()
+        active = self.current(entity)
+        ctx_attrs = {f.attribute for f in active if f.context == ctx}
+        selected = [(f, False) for f in active if f.context == ctx]
+        if ctx != "global":
+            selected += [(f, True) for f in active
+                         if f.context == "global" and f.attribute not in ctx_attrs]
+        selected.sort(key=lambda pair: (pair[0].attribute, pair[0].id or 0))
+        facts = [{
+            "id": f.id, "attribute": f.attribute, "value": f.value, "context": f.context,
+            "source": f.source, "source_type": f.source_type, "confidence": f.confidence,
+            "valid_from": f.valid_from, "status": f.status, "inherited": inherited,
+        } for f, inherited in selected]
+        warnings = [
+            f"#{f.id} {f.attribute} = {f.value} is {f.status}: {f.reason}"
+            if f.reason else f"#{f.id} {f.attribute} = {f.value} is {f.status}."
+            for f, _ in selected if f.status in ("disputed", "needs_review")
+        ]
+        return {"entity": normalize_entity(entity), "context": ctx,
+                "facts": facts, "warnings": warnings}
+
     def history(self, entity: str, attribute: str, context=None, include_rejected=False) -> list:
         sts = None if include_rejected else ("current", "historical", "disputed", "needs_review")
         return self._filter(entity, attribute, context, sts)

@@ -79,3 +79,16 @@ def test_benchmark_page_runs():
     at = app("views/benchmark.py").run()
     at.button(key="run_bench").click().run()
     assert not at.exception
+
+
+def test_ask_page_context_selector_and_context_pack():
+    from memorymesh import scenario
+    at = app("views/ask.py").run()
+    import ui
+    scenario.run(ui.get_store())
+    a = app("views/ask.py").run()
+    assert not a.exception
+    assert any("Agent context pack" in s.value for s in a.subheader)
+    a.selectbox(key="q_ctx").set_value("staging").run()
+    assert not a.exception
+    assert any("3.11" in s.value for s in a.success)

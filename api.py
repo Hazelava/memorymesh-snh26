@@ -1,6 +1,7 @@
 """REST API.  Run:  uvicorn api:app --reload      Docs: http://localhost:8000/docs"""
 import os
 from dataclasses import asdict
+from datetime import date, datetime
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
@@ -36,14 +37,29 @@ def _out(fact, d):
     return {"fact": asdict(fact), "decision": asdict(d)}
 
 
+def _validate_iso(value: Optional[str], field: str) -> Optional[str]:
+    if value is None:
+        return None
+    try:
+        if len(value) == 10:
+            date.fromisoformat(value)
+        else:
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise HTTPException(422, f"Invalid ISO date for '{field}': {value!r}")
+    return value
+
+
 @app.post("/ingest/text")
 def ingest_text(body: TextIn):
+    _validate_iso(body.valid_from, "valid_from")
     r = extractor.ingest_text(store, body.text, body.source, body.source_type, body.valid_from)
     return {"extractor": r["extractor"], "results": [_out(f, d) for f, d in r["results"]]}
 
 
 @app.post("/ingest/fact")
 def ingest_fact(body: FactIn):
+    _validate_iso(body.valid_from, "valid_from")
     f, d = store.ingest(body.entity, body.attribute, body.value, context=body.context,
                         source=body.source, source_type=body.source_type,
                         confidence=body.confidence, valid_from=body.valid_from,
@@ -65,7 +81,14 @@ def history(entity: str, attribute: str, include_rejected: bool = False):
 @app.get("/as_of")
 def as_of(entity: str, attribute: str, valid_at: str, known_at: Optional[str] = None,
           context: Optional[str] = None):
+    _validate_iso(valid_at, "valid_at")
+    _validate_iso(known_at, "known_at")
     return [asdict(f) for f in store.as_of(entity, attribute, valid_at, known_at, context)]
+
+
+@app.get("/context_pack")
+def context_pack(entity: str, context: str = "global"):
+    return store.context_pack(entity, context)
 
 
 @app.get("/conflicts")

@@ -25,7 +25,8 @@ def api_key() -> str | None:
 def model_chain() -> list:
     """Primary model first, then fallbacks (tried on 404 / 429 / 5xx)."""
     load_env()
-    primary = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-    extra = os.environ.get("GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite,gemini-3.7-flash")
+    primary = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    extra = os.environ.get("GEMINI_FALLBACK_MODELS",
+                           "gemini-3.5-flash-lite,gemini-3.7-flash,gemini-3.8-flash")
     chain = [primary] + [m.strip() for m in extra.split(",") if m.strip()]
     return list(dict.fromkeys(chain))

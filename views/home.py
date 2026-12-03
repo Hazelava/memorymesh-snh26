@@ -7,7 +7,7 @@ c = ui.counts(store)
 
 st.markdown("""
 <div class="mm-hero">
-  <h1>🧠 MemoryMesh</h1>
+  <h1>MemoryMesh</h1>
   <p><b>AI memory that knows what is true now, what used to be true, and who said so.</b></p>
   <p>Most agent memory just stores and retrieves. MemoryMesh decides whether new information should
   <i>replace, refine, coexist with, confirm or be rejected</i> against what it already knows, and
