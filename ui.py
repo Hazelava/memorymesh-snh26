@@ -26,7 +26,7 @@ PAGES = [
     ("views/timeline.py", "Timeline", "📅", "When each value was true, bar by bar."),
     ("views/ask.py", "Ask & time travel", "🔎", "What do we believe now? What did we believe on a past date?"),
     ("views/conflicts.py", "Conflicts & audit", "⚠️", "Settle disputes and read every decision ever made."),
-    ("views/benchmark.py", "Benchmark", "📊", "MemoryMesh vs naive memory on 50 generated cases."),
+    ("views/benchmark.py", "Benchmark", "📊", "MemoryMesh vs naive memory on 50 scripted conflict cases."),
 ]
 
 CSS = """
@@ -39,6 +39,32 @@ CSS = """
 .mm-hero p { margin: .25rem 0 .7rem 0; font-size: 1.1rem; opacity: .92; max-width: 52rem; }
 .mm-pill { display: inline-block; padding: .2rem .8rem; border-radius: 999px; margin: .15rem .4rem .15rem 0;
   border: 1px solid rgba(128,128,128,.4); font-size: .88rem; }
+[class*="st-key-mm_explore_"] {
+  min-height: 10.5rem; border-radius: .5rem;
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease; }
+[class*="st-key-mm_explore_"]:hover {
+  border-color: var(--primary-color) !important;
+  background-color: rgba(120,119,255,.08); transform: translateY(-2px); }
+[class*="st-key-mm_explore_"]:hover > [data-testid="stVerticalBlock"] {
+  border-color: var(--primary-color) !important; }
+[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"] { padding-left: 0; }
+[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"] span {
+  font-weight: 600; color: var(--primary-color) !important; }
+.mm-flow { display: flex; align-items: flex-start; gap: .75rem; padding: .85rem 0 .4rem; }
+.mm-step { flex: 1 1 0; min-width: 0; }
+.mm-step-head { display: flex; align-items: center; gap: .55rem; margin-bottom: .35rem;
+  font-weight: 600; font-size: 1rem; }
+.mm-num { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem;
+  height: 1.75rem; border-radius: 999px; border: 1.5px solid var(--primary-color);
+  background: rgba(120,119,255,.14); font-size: .88rem; font-weight: 700; flex-shrink: 0; }
+.mm-step-desc { font-size: .88rem; line-height: 1.45; opacity: .82; margin: 0; }
+.mm-arrow { align-self: center; font-size: 1.25rem; opacity: .45; padding-top: .15rem;
+  user-select: none; flex-shrink: 0; }
+@media (max-width: 768px) {
+  .mm-flow { flex-wrap: wrap; }
+  .mm-step { flex: 1 1 100%; }
+  .mm-arrow { display: none; }
+}
 </style>
 """
 
