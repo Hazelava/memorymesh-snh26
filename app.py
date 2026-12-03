@@ -17,11 +17,12 @@ with st.sidebar:
     else:
         st.markdown("🟠 No API key: offline rule-based extractor")
     st.divider()
-    if st.button("▶ Load demo scenario", key="load_demo", **ui.stretch(st.button)):
+    if st.button("⚡ Load sample data (all 10 at once)", key="load_demo", **ui.stretch(st.button)):
         store.reset()
         ui.clear_views()
         scenario.run(store)
         st.toast("Demo scenario loaded: 10 conflicting inputs processed.", icon="✅")
+    st.caption("Instant. For the step-by-step story, open Guided demo.")
     if st.button("🗑 Reset memory", key="reset", **ui.stretch(st.button)):
         store.reset()
         ui.clear_views()

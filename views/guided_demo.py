@@ -4,8 +4,8 @@ import ui
 from memorymesh import scenario
 
 store = ui.get_store()
-ui.header("🎬", "Guided demo", "Watch the memory handle 10 messy, conflicting inputs, one at a time. "
-          "After each step you see what came in, what the memory decided, and why.")
+ui.header("🎬", "Guided demo", "Step through the same 10 inputs one at a time and see why the memory "
+          "decides what it does. Start replays them from an empty memory, so nothing gets duplicated.")
 
 
 def belief(entity, attribute, context):
@@ -37,7 +37,11 @@ if story and story["i"] < total:
         story["i"] += 1
 
 if not story:
-    st.info("👋 Press **Start / restart**, then **Next** to step through the story.")
+    if store.all_facts():
+        st.info("Sample data is already loaded. Press Start to replay it step by step "
+                "(this clears memory first).")
+    else:
+        st.info("👋 Press **Start / restart**, then **Next** to step through the story.")
 else:
     st.progress(story["i"] / total, text=f"Step {story['i']} of {total}")
     if story["i"] == total:
