@@ -47,9 +47,20 @@ CSS = """
   background-color: rgba(120,119,255,.08); transform: translateY(-2px); }
 [class*="st-key-mm_explore_"]:hover > [data-testid="stVerticalBlock"] {
   border-color: var(--primary-color) !important; }
-[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"] { padding-left: 0; }
-[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"] span {
-  font-weight: 600; color: var(--primary-color) !important; }
+[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"] {
+  display: inline-flex !important; width: auto !important; padding: .28rem .9rem !important;
+  margin-top: .35rem; border-radius: 999px !important;
+  border: 1px solid var(--primary-color); background-color: var(--background-color);
+  transition: background-color .15s ease, border-color .15s ease; }
+[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"] span,
+[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"] p {
+  font-weight: 600 !important; color: var(--primary-color) !important;
+  transition: transform .15s ease; }
+[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"]:hover {
+  background-color: rgba(120,119,255,.18) !important;
+  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--background-color)) !important; }
+[class*="st-key-mm_explore_"] [data-testid="stPageLink-NavLink"]:hover span {
+  transform: translateX(3px); }
 .mm-flow { display: flex; align-items: flex-start; gap: .75rem; padding: .85rem 0 .4rem; }
 .mm-step { flex: 1 1 0; min-width: 0; }
 .mm-step-head { display: flex; align-items: center; gap: .55rem; margin-bottom: .35rem;
