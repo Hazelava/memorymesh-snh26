@@ -1,77 +1,158 @@
 # MemoryMesh: Conflict-Aware Long-Term AI Memory
-SNH'26 | Track: AI | Challenge SNH-AI-03 | Solo project
 
-AI agents forget, duplicate and contradict themselves because most memory is just
-"store, retrieve, generate". MemoryMesh decides, for every new piece of information,
-whether it should **replace, modify, coexist with, confirm or be rejected** against what is
-already remembered, and keeps the full reasoning.
+SpectoV National Hackathon SNH'26 | AI track | Challenge SNH-AI-03 | Solo project
 
-## Core ideas
-| Idea | How it is implemented |
+MemoryMesh is a long-term memory for AI agents that does not just store and retrieve. When new
+information arrives, it decides whether that information should **replace, refine, coexist with,
+confirm, or be rejected** against what it already knows, keeps the old facts as history, and writes
+down why it decided what it did.
+
+![Home page](submission/01_home.jpeg)
+
+**Demo video:** `<add link here>`  |  **Slides:** [submission/MemoryMesh_SNH26.pptx](submission/MemoryMesh_SNH26.pptx)
+
+## The problem
+
+Most agent memory is "store, retrieve, generate". Real information is messier: facts go out of date,
+sources disagree, the same fact gets repeated, and a value can be true in one environment but not
+another. A memory that cannot tell these cases apart will happily give an agent a stale or rumored
+answer.
+
+Example: a config file says *Server A runs Python 3.10*. Months later a ticket says *Server A
+migrated to 3.12*. Then a chat message says *I think it is on 3.9*. A plain append-only memory
+holds three answers. MemoryMesh keeps 3.10 as history, believes 3.12, and rejects the rumor.
+
+## What it does
+
+Every new claim goes through the same path:
+
+```mermaid
+flowchart LR
+  A["Plain-English input"] --> B["Gemini extractor<br/>text to structured fact"]
+  B --> C["Entity resolution<br/>Server A = srv-a"]
+  C --> D{"Conflict engine<br/>trust, age, context, rules"}
+  D --> E[("SQLite store<br/>bitemporal, never deletes")]
+  E --> F["Streamlit UI"]
+  E --> G["FastAPI"]
+  E --> H["Audit log with reasons"]
+```
+
+The AI only reads the text. Every decision comes from a rule engine that can be read, tested and
+explained.
+
+### The decisions
+
+| Decision | Meaning |
 |---|---|
-| Temporal validity | Every fact has `valid_from` / `valid_to`; old facts become *historical*, never deleted |
-| Bitemporal history | Also tracks when the system *learned* a fact (`recorded_at`), so `as_of(valid_at, known_at)` answers "what did we believe on date X?" |
-| Source provenance | Each fact stores its source and source type; corroborating sources are accumulated |
-| Confidence | Source trust x claim confidence, with age-based decay; repeated confirmation raises confidence |
-| Contradiction engine | `engine.decide()`: add, confirm, replace, modify, coexist, reject, dispute, backfill, each with a human-readable reason |
-| Context | Same attribute in different contexts (production / staging) coexists |
-| Dependencies | `depends_on` links; when a parent fact is superseded, dependents are flagged `needs_review` |
-| Entity resolution | "Server A", "srv-a", "the A server" resolve to one entity |
-| Audit trail | Append-only `events` table records every decision and why |
+| add | Nothing known yet; stored as new |
+| confirm | Same value again. Confidence rises only if the source is independent |
+| replace | A newer, stronger claim supersedes the old one; the old one becomes history |
+| modify | The new claim refines the old one (3.12 to 3.12.4) |
+| coexist | Same attribute in a different context (production vs staging) |
+| reject | A much weaker source contradicts a stronger one; kept in the audit log only |
+| dispute | Comparable evidence on both sides, or a tentative claim ("I think..."); a human decides |
+| backfill | Information about the past that fills a gap in the timeline |
 
-## Run
-    pip install -r requirements.txt
-    streamlit run app.py          # web app: home, guided demo, add memory, graph, timeline, time travel, conflicts, benchmark
-    uvicorn api:app --reload      # REST API, docs at http://localhost:8000/docs
-    python demo.py                # scripted conflicting-information demo in the terminal
-    python -m pytest -q           # test suite
+### Features
 
-## Layout
-    app.py                   entry point: sidebar + multipage navigation
-    ui.py                    shared helpers and styling
-    views/                   one file per page: home, guided_demo, add_memory, graph, timeline,
-                             ask, conflicts, benchmark
-    .streamlit/config.toml   light theme (white + light blue) and dark theme (indigo / purple)
-    memorymesh/models.py     Fact and Decision data model
-    memorymesh/engine.py     conflict decision logic (pure, no DB)
-    memorymesh/store.py      bitemporal SQLite store + queries
-    memorymesh/entity.py     entity resolution
-    memorymesh/trust.py      source trust table
-    memorymesh/extractor.py  LLM (Gemini) text -> facts, offline fallback
-    memorymesh/scenario.py   the scripted conflict scenario (used by the guided demo)
-    memorymesh/viz.py        memory-graph builder
-    api.py                   FastAPI service
-    benchmark.py             MemoryMesh vs naive memories
-    tests/                   behaviour and UI tests
+- **Time travel (bitemporal):** each fact has the time it was true (`valid_from`, `valid_to`) and the
+  time the system learned it (`recorded_at`, `superseded_at`). You can ask what was true on a date,
+  and what the memory believed at that time.
+- **Source trust:** sources have trust levels (system of record and official config 0.95, documentation
+  0.80, engineer and manager 0.70, email 0.60, chat 0.45, unknown 0.40, rumor 0.25). Claims also lose
+  weight with age (half-life of 180 days).
+- **Hard rules:** an unverified source can never challenge a trusted source's fact, and a hedged claim
+  ("I think...") never overwrites a belief by itself.
+- **Entity resolution:** "Server A", "srv-a" and "the A server" resolve to one entity.
+- **Contexts:** the same attribute can hold different values in different contexts.
+- **Dependencies:** if a fact that others rely on changes, the dependent facts are flagged for review.
+- **Context-aware retrieval:** an "agent context pack" returns what is currently believed about an
+  entity for a context, falls back to global facts (marked as inherited), and lists warnings for
+  disputed or stale items.
+- **Human review and audit log:** disputes are settled in the UI; every decision is logged with its
+  reason.
+- **Nothing is deleted:** old and rejected claims stay stored.
 
-**Theme:** the app follows your system setting by default. Change it from the app menu
-(top right) > Settings > Theme.
+## Screens
 
-## Status
-Built during the SNH'26 build phase (1 to 6 December 2026): conflict engine, bitemporal store, LLM
-extractor, Streamlit UI with a guided demo, REST API, benchmark, human review of disputes.
+| | |
+|---|---|
+| ![Guided demo](submission/02_guided_replace.jpeg) | ![Rejecting a rumor](submission/03_guided_reject.jpeg) |
+| ![Memory graph](submission/04_graph.jpeg) | ![Timeline](submission/05_timeline.jpeg) |
+| ![Context pack](submission/06_ask_context_pack.jpeg) | ![Conflicts and audit](submission/07_conflicts.jpeg) |
 
-## Using the LLM extractor (Gemini)
-    copy .env.example .env      # then paste your key into .env (never commit it)
-    python check_gemini.py      # confirms the key and finds a working model
-The LLM only extracts claims from text; all keep/replace/reject decisions are made by the
-deterministic engine. If the LLM is unavailable the app falls back to a small rule-based extractor.
+## Run it
+
+Requires Python 3.10 or newer.
+
+```
+pip install -r requirements.txt
+streamlit run app.py          # web app
+uvicorn api:app --reload      # optional REST API, docs at http://localhost:8000/docs
+python demo.py                # scripted demo in the terminal
+python -m pytest -q           # tests
+```
+
+**Gemini (optional):** copy `.env.example` to `.env` and put your key in it. Without a key the app
+still runs, but plain-English input uses a small offline parser that only understands simple Python
+version sentences. You can always add structured facts by hand. `python check_gemini.py` checks that
+your key works.
+
+Pages: Home, Guided demo, Add memory, Memory graph, Timeline, Ask and time travel, Conflicts and
+audit, Benchmark. The theme follows the system setting and can be changed from the app menu.
+
+## REST API
+
+`POST /ingest/text`, `POST /ingest/fact`, `GET /current`, `GET /history`, `GET /as_of`,
+`GET /context_pack`, `GET /conflicts`, `GET /events`, `GET /explain/{id}`, `POST /resolve/{id}`.
+Invalid dates return HTTP 422.
 
 ## Benchmark
-`python benchmark.py` (or the Benchmark tab in the app) compares MemoryMesh with two naive memories
-on 50 generated conflict cases / 85 questions. Results are in `BENCHMARK.md`.
 
-**Honest caveats**
-- The cases were written by the author to exercise what MemoryMesh is designed for, so the score
-  shows the capabilities work and the baselines lack them. It is not an independent third-party test.
-- Baselines are given entity resolution and "known on" filtering for free to keep the comparison fair.
-- Trust scores and decay (180-day half-life) are tunable heuristics (`EngineConfig`), not learned.
+`python benchmark.py` (or the Benchmark page) compares MemoryMesh with two naive memories on
+50 scripted conflict cases (85 questions): *append-all* (returns every value seen) and
+*last-write-wins* (returns the newest write). At the time of writing: MemoryMesh 100%, append-all 12%,
+last-write-wins 41%. Full table in [BENCHMARK.md](BENCHMARK.md).
 
-## Known limitations / roadmap
-- A genuine update from a somewhat weaker source is flagged for human review rather than accepted
-  automatically. Unverified sources (rumors) can never challenge a trusted source's fact, and hedged
-  claims ("I think...") never overwrite a belief on their own.
-- Entity resolution is rule-based (token normalisation); an embedding or LLM resolver would handle
-  harder aliases.
-- Rejected claims that later gain independent corroboration are not yet promoted automatically.
-- Trust is set per source type; learning it from outcomes is future work.
+![Benchmark](submission/08_benchmark.jpeg)
+
+**Read this honestly:** I wrote the 50 cases myself to exercise what MemoryMesh is designed for, so the
+score shows the features work and the baselines lack them. It is not an independent test. The
+baselines were given entity resolution and "known on" filtering for free to keep it fair.
+
+## Tools, libraries and AI used
+
+- **Gemini API** (Google AI Studio key): extracts structured facts from plain English at runtime.
+  Default model chain: `gemini-3.5-flash-lite`, then `gemini-3.7-flash`, then `gemini-3.8-flash`.
+  Busy servers are retried with backoff; if all fail, the offline parser takes over.
+- **Python, SQLite** (storage), **Streamlit** (UI), **FastAPI and Uvicorn** (API), **pandas and
+  altair** (tables and charts), **Graphviz DOT via Streamlit** (memory graph), **requests**, **pytest**.
+- **AI assistants used during development:** Claude (Anthropic) for design discussion and code
+  generation, and Google Antigravity for a read-only code review and a few small fixes. I reviewed the
+  code, ran the tests, and I can explain how the engine decides.
+- The API key is read from a git-ignored `.env`; no secrets are committed.
+
+## Limitations and next steps
+
+- A real update from a somewhat weaker source is flagged for human review, not accepted automatically.
+- Entity resolution is rule-based (token matching); harder aliases would need an embedding or LLM step.
+- Trust levels and the age half-life are hand-set, not learned.
+- Questions are answered through selectors and the context pack, not free-text search.
+- Entity lookup is a simple scan of a SQLite table. It is fine for thousands of facts in my own checks,
+  but it has not been load tested; an index and a larger database would be the next step.
+- If the web app and the API share one database file at the same time, writes could collide.
+- Two edge cases are known and left as is: confirming one side of a dispute does not settle it
+  automatically, and a human rejection removes that fact from "what we believed then" queries.
+
+## Project layout
+
+```
+app.py, ui.py            entry point and shared UI helpers
+views/                   one file per page
+memorymesh/              engine.py (rules), store.py (SQLite), extractor.py (Gemini),
+                         entity.py, trust.py, models.py, scenario.py, viz.py, config.py
+api.py                   REST API
+benchmark.py             benchmark and baselines
+tests/                   58 tests (engine, store, extractor, API, UI pages)
+submission/              slides and screenshots
+```

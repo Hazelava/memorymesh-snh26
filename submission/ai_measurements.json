@@ -1,0 +1,45 @@
+{
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "runs_per_input": 3,
+  "engine_decisions_per_s": 15913,
+  "rows": [
+    {
+      "scenario": "1  Firm update",
+      "input": "We migrated Server A to Python 3.12 last week.",
+      "runs": 2,
+      "facts_extracted": 1,
+      "prompt_tokens": 297,
+      "output_tokens": 75,
+      "total_tokens": 372,
+      "end_to_end_s": 6.421612800000048,
+      "gemini_s": 6.418427300000076,
+      "engine_ms": 0.31645000001390144
+    },
+    {
+      "scenario": "2  Hedged claim",
+      "input": "I think Server A is still on Python 3.8.",
+      "runs": 3,
+      "facts_extracted": 1,
+      "prompt_tokens": 296,
+      "output_tokens": 63,
+      "total_tokens": 359,
+      "end_to_end_s": 2.269671700000117,
+      "gemini_s": 2.267694800000072,
+      "engine_ms": 0.18529999988459167
+    },
+    {
+      "scenario": "3  Two facts, two contexts",
+      "input": "Staging runs Python 3.11 while production runs 3.12.4, and the DB primary region moved to eu-west on 2026-11-30.",
+      "runs": 3,
+      "facts_extracted": 3,
+      "prompt_tokens": 326,
+      "output_tokens": 196,
+      "total_tokens": 522,
+      "end_to_end_s": 6.293164900000193,
+      "gemini_s": 6.28888330000018,
+      "engine_ms": 0.549599999885686
+    }
+  ]
+}
