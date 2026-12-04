@@ -116,7 +116,7 @@ last-write-wins 41%. Full table in [BENCHMARK.md](BENCHMARK.md).
 
 ![Benchmark](submission/08_benchmark.jpeg)
 
-**Read this honestly:** I wrote the 50 cases myself to exercise what MemoryMesh is designed for, so the
+**Read this honestly:** The 50 cases were scripted by me with AI assistance to exercise what MemoryMesh is designed for, so the
 score shows the features work and the baselines lack them. It is not an independent test. The
 baselines were given entity resolution and "known on" filtering for free to keep it fair.
 
