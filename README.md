@@ -9,7 +9,8 @@ down why it decided what it did.
 
 ![Home page](submission/01_home.jpeg)
 
-**Demo video:** `<add link here>`  |  **Slides:** [submission/MemoryMesh_SNH26.pptx](submission/MemoryMesh_SNH26.pptx)
+**Live demo:** https://memorymesh-snh26-spectov.streamlit.app/ (all visitors share one memory; press "Load sample data" if it looks empty)
+**Slides:** [PDF on Google Drive](https://drive.google.com/file/d/1vwRPTY3sFFgDZL4-LSPw-YzbAl3M5Aqu/view) | [PowerPoint file](submission/MemoryMesh_SNH26.pptx)
 
 ## The problem
 
